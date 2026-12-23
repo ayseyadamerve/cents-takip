@@ -1,0 +1,28 @@
+name: CEnT-S takip
+on:
+  schedule:
+    - cron: "2-57/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cents-takip
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Takvimi kontrol et
+        env:
+          CENTS_KONU: ${{ secrets.CENTS_KONU }}
+        run: python3 cents_takip.py --bir
+      - name: Durumu kaydet
+        run: |
+          git add cents_durum.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Durum güncellendi"
+            git push
+          fi
